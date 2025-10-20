@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bulk Trade Quiz - Basu Edition</title>
+  <style>
+    :root {
+      --bg-color: #000;
+      --accent-color: #fcee09;
+      --text-color: #ffffff;
+      --glow: 0 0 10px #fcee09, 0 0 20px #fcee09, 0 0 30px #fcee09;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    h1 {
+      font-size: 2.8em;
+      text-shadow: var(--glow);
+      color: var(--accent-color);
+      margin-bottom: 0.5em;
+    }
+
+    .quiz-box {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.05);
+      width: 90%;
+      max-width: 600px;
+      text-align: center;
+    }
+
+    .question {
+      font-size: 1.4em;
+      color: var(--accent-color);
+      margin-bottom: 20px;
+    }
+
+    .option {
+      display: block;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .option:hover {
+      background: var(--accent-color);
+      color: #000;
+      font-weight: bold;
+    }
+
+    .btn {
+      margin-top: 25px;
+      background-color: var(--accent-color);
+      border: none;
+      padding: 12px 25px;
+      border-radius: 8px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    .btn:hover {
+      background-color: #d9ce00;
+    }
+
+    .result {
+      font-size: 1.4em;
+      color: #0f0;
+      margin-top: 20px;
+    }
+
+    footer {
+      margin-top: 40px;
+      color: var(--accent-color);
+      font-size: 0.9em;
+      text-align: center;
+    }
+
+    footer span {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🚀 BULK TRADE QUIZ</h1>
+  <div class="quiz-box" id="quizBox">
+    <div class="question" id="question"></div>
+    <div id="options"></div>
+    <button class="btn" onclick="nextQuestion()">Next</button>
+  </div>
+  <div class="result" id="resultBox"></div>
+
+  <footer>
+    Made with <span>❤</span> by <strong>Basu</strong>
+  </footer>
+
+  <script>
+    const quizData = [
+      {
+        question: "What is the main purpose of Bulk Trade AI?",
+        options: {
+          A: "Social media automation",
+          B: "Decentralized bulk trading and liquidity optimization",
+          C: "Video editing",
+          D: "Crypto wallet management"
+        },
+        answer: "B"
+      },
+      {
+        question: "Which blockchain ecosystem is Bulk Trade AI primarily built on?",
+        options: {
+          A: "Ethereum",
+          B: "Solana",
+          C: "Polygon",
+          D: "Avalanche"
+        },
+        answer: "B"
+      },
+      {
+        question: "What does Bulk Trade AI mainly help users achieve?",
+        options: {
+          A: "Increase transaction fees",
+          B: "Simplify large-scale trading operations",
+          C: "Build NFT art collections",
+          D: "Mine new tokens"
+        },
+        answer: "B"
+      },
+      {
+        question: "What is one major advantage of using Bulk Trade AI?",
+        options: {
+          A: "It reduces manual trading effort and boosts efficiency",
+          B: "It requires expensive hardware",
+          C: "It limits trading volume",
+          D: "It only works offline"
+        },
+        answer: "A"
+      },
+      {
+        question: "Who can benefit the most from Bulk Trade AI?",
+        options: {
+          A: "Professional traders and DeFi enthusiasts",
+          B: "Graphic designers",
+          C: "Content creators",
+          D: "Gamers"
+        },
+        answer: "A"
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    const questionBox = document.getElementById("question");
+    const optionsBox = document.getElementById("options");
+    const resultBox = document.getElementById("resultBox");
+
+    function loadQuestion() {
+      const q = quizData[currentQuestion];
+      questionBox.textContent = `${currentQuestion + 1}. ${q.question}`;
+      optionsBox.innerHTML = "";
+
+      Object.entries(q.options).forEach(([key, value]) => {
+        const label = document.createElement("div");
+        label.classList.add("option");
+        label.textContent = `${key}) ${value}`;
+        label.onclick = () => selectOption(key);
+        optionsBox.appendChild(label);
+      });
+    }
+
+    let selectedOption = null;
+
+    function selectOption(option) {
+      selectedOption = option;
+      document.querySelectorAll(".option").forEach(el => {
+        el.style.backgroundColor = "rgba(255,255,255,0.08)";
+        el.style.color = "#fff";
+      });
+      const selectedEl = [...document.querySelectorAll(".option")].find(el => el.textContent.startsWith(option));
+      selectedEl.style.backgroundColor = "var(--accent-color)";
+      selectedEl.style.color = "#000";
+      selectedEl.style.fontWeight = "bold";
+    }
+
+    function nextQuestion() {
+      if (!selectedOption) {
+        alert("Please select an option!");
+        return;
+      }
+
+      if (selectedOption === quizData[currentQuestion].answer) {
+        score++;
+      }
+
+      selectedOption = null;
+      currentQuestion++;
+
+      if (currentQuestion < quizData.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById("quizBox").style.display = "none";
+      resultBox.innerHTML = `🎉 You scored <strong>${score}/${quizData.length}</strong>!<br>Thanks for playing.`;
+    }
+
+    // Initial load
+    loadQuestion();
+  </script>
+</body>
+</html>
